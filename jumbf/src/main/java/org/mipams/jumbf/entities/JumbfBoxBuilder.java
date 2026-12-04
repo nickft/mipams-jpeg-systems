@@ -35,6 +35,11 @@ public class JumbfBoxBuilder {
         return this;
     }
 
+    public JumbfBoxBuilder setJumbfBoxAsCompressed() {
+        this.jumbfBox.getDescriptionBox().setAsCompressed();
+        return this;
+    }
+
     private JumbfBoxBuilder setContentType(ContentTypeService contentTypeService) {
         this.jumbfBox.getDescriptionBox().setUuid(contentTypeService.getContentTypeUuid());
         return this;

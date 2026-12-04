@@ -1,5 +1,6 @@
 package org.mipams.jumbf.services.boxes;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.logging.Level;
@@ -16,6 +17,7 @@ import org.mipams.jumbf.entities.PaddingBox;
 import org.mipams.jumbf.entities.ParseMetadata;
 import org.mipams.jumbf.entities.ServiceMetadata;
 import org.mipams.jumbf.services.content_types.ContentTypeService;
+import org.mipams.jumbf.CompressionDiscoveryManager;
 import org.mipams.jumbf.ContentTypeDiscoveryManager;
 import org.mipams.jumbf.util.CoreUtils;
 import org.mipams.jumbf.util.MipamsException;
@@ -33,6 +35,9 @@ public final class JumbfBoxService extends BmffBoxService<JumbfBox> {
     ContentTypeDiscoveryManager contentTypeDiscoveryManager;
 
     @Autowired
+    CompressionDiscoveryManager compressionDiscoveryManager;
+
+    @Autowired
     PaddingBoxService paddingBoxService;
 
     ServiceMetadata serviceMetadata = new ServiceMetadata(JumbfBox.TYPE_ID,
@@ -48,6 +53,7 @@ public final class JumbfBoxService extends BmffBoxService<JumbfBox> {
         return serviceMetadata;
     }
 
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     @Override
     protected void writeBmffPayloadToJumbfFile(JumbfBox jumbfBox, OutputStream outputStream)
             throws MipamsException {
@@ -59,7 +65,14 @@ public final class JumbfBoxService extends BmffBoxService<JumbfBox> {
 
         descriptionBoxService.writeToJumbfFile(jumbfBox.getDescriptionBox(), outputStream);
 
-        contentTypeService.writeContentBoxesToJumbfFile(jumbfBox.getContentBoxList(), outputStream);
+        if (jumbfBox.getDescriptionBox().isCompressed()) {
+            CompressionService compressionService = compressionDiscoveryManager
+                    .getCompressionServiceBasedOnContentBoxType(jumbfBox.getContentBoxList().get(0).getTypeId());
+
+            compressionService.writeToJumbfFile(jumbfBox.getContentBoxList().get(0), outputStream);
+        } else {
+            contentTypeService.writeContentBoxesToJumbfFile(jumbfBox.getContentBoxList(), outputStream);
+        }
 
         if (jumbfBox.getPaddingBox() != null) {
             paddingBoxService.writeToJumbfFile(jumbfBox.getPaddingBox(), outputStream);
@@ -70,8 +83,6 @@ public final class JumbfBoxService extends BmffBoxService<JumbfBox> {
     @Override
     protected void populatePayloadFromJumbfFile(JumbfBox jumbfBox, ParseMetadata parseMetadata, InputStream input)
             throws MipamsException {
-
-        logger.log(Level.FINE, "Jumbf box");
 
         final long nominalPayloadSize = jumbfBox.getPayloadSizeFromBmffHeaders();
 
@@ -102,8 +113,22 @@ public final class JumbfBoxService extends BmffBoxService<JumbfBox> {
             contentParseMetadata.setAvailableBytesForBox(actualPayloadSize);
             contentParseMetadata.setParentDirectory(parseMetadata.getParentDirectory());
 
-            List<BmffBox> contentBoxList = contentTypeService.parseContentBoxesFromJumbfFile(input,
-                    contentParseMetadata);
+            List<BmffBox> contentBoxList = new ArrayList<>();
+
+            if (jumbfBox.getDescriptionBox().isCompressed()) {
+                int currentTypeId = CoreUtils.getNextBoxType(input);
+
+                CompressionService<? extends BmffBox> compressionService = compressionDiscoveryManager
+                        .getCompressionServiceBasedOnContentBoxType(currentTypeId);
+
+                BmffBox contentBox = (BmffBox) compressionService.parseFromJumbfFile(input, contentParseMetadata);
+
+                contentBoxList.add(contentBox);
+            } else {
+                contentBoxList = contentTypeService.parseContentBoxesFromJumbfFile(input,
+                        contentParseMetadata);
+            }
+
             jumbfBox.setContentBoxList(contentBoxList);
 
             actualSize += jumbfBox.calculateContentBoxListSize(contentBoxList);

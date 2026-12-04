@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.mipams.jumbf.BmffBoxServiceDiscoveryManager;
+import org.mipams.jumbf.CompressionDiscoveryManager;
 import org.mipams.jumbf.ContentTypeDiscoveryManager;
 import org.mipams.jumbf.services.CoreGeneratorService;
 import org.mipams.jumbf.services.CoreParserService;
@@ -14,6 +15,7 @@ import org.mipams.jumbf.services.JpegCodestreamParser;
 import org.mipams.jumbf.services.JpegXLGenerator;
 import org.mipams.jumbf.services.JpegXLParser;
 import org.mipams.jumbf.services.boxes.BinaryDataBoxService;
+import org.mipams.jumbf.services.boxes.BrobBoxService;
 import org.mipams.jumbf.services.boxes.CborBoxService;
 import org.mipams.jumbf.services.boxes.ContiguousCodestreamBoxService;
 import org.mipams.jumbf.services.boxes.DescriptionBoxService;
@@ -24,12 +26,14 @@ import org.mipams.jumbf.services.boxes.PaddingBoxService;
 import org.mipams.jumbf.services.boxes.PrivateBoxService;
 import org.mipams.jumbf.services.boxes.UuidBoxService;
 import org.mipams.jumbf.services.boxes.XmlBoxService;
+import org.mipams.jumbf.services.boxes.YamlBoxService;
 import org.mipams.jumbf.services.content_types.CborContentType;
 import org.mipams.jumbf.services.content_types.ContiguousCodestreamContentType;
 import org.mipams.jumbf.services.content_types.EmbeddedFileContentType;
 import org.mipams.jumbf.services.content_types.JsonContentType;
 import org.mipams.jumbf.services.content_types.UuidContentType;
 import org.mipams.jumbf.services.content_types.XmlContentType;
+import org.mipams.jumbf.services.content_types.YamlContentType;
 
 @Configuration
 public class JumbfConfig {
@@ -75,6 +79,16 @@ public class JumbfConfig {
     }
 
     @Bean
+    public YamlBoxService yamlBoxService() {
+        return new YamlBoxService();
+    }
+
+    @Bean
+    public BrobBoxService brobBoxService() {
+        return new BrobBoxService();
+    }
+
+    @Bean
     public UuidContentType uuidContentType() {
         return new UuidContentType();
     }
@@ -115,6 +129,11 @@ public class JumbfConfig {
     }
 
     @Bean
+    public YamlContentType yamlContenTypeService() {
+        return new YamlContentType();
+    }
+
+    @Bean
     public DescriptionBoxService descriptionBoxService() {
         return new DescriptionBoxService();
     }
@@ -133,7 +152,6 @@ public class JumbfConfig {
     public JpegXLParser jpegXLParser() {
         return new JpegXLParser();
     }
-
 
     @Bean
     public JpegXLGenerator jpegXLGenerator() {
@@ -163,6 +181,11 @@ public class JumbfConfig {
     @Bean
     public BmffBoxServiceDiscoveryManager bmffBoxServiceDiscoveryManager() {
         return new BmffBoxServiceDiscoveryManager();
+    }
+
+    @Bean
+    public CompressionDiscoveryManager compressionDiscoveryManager() {
+        return new CompressionDiscoveryManager();
     }
 
     @Bean

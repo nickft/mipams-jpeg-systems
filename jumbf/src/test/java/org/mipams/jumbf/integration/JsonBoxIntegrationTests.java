@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mipams.jumbf.config.JumbfConfig;
+import org.mipams.jumbf.entities.BrobBox;
 import org.mipams.jumbf.entities.DescriptionBox;
 import org.mipams.jumbf.entities.JsonBox;
 import org.mipams.jumbf.entities.JumbfBox;
@@ -59,6 +60,27 @@ public class JsonBoxIntegrationTests extends AbstractIntegrationTests {
         builder.setJumbfBoxAsRequestable();
         builder.setPaddingSize(10);
         builder.appendContentBox(jsonBox);
+
+        JumbfBox givenJumbfBox = builder.getResult();
+        JumbfBox parsedJumbfBox = generateJumbfFileAndParseBox(List.of(givenJumbfBox)).get(0);
+
+        assertEquals(givenJumbfBox, parsedJumbfBox);
+    }
+
+    @Test
+    void testCompressedJsonBox() throws Exception {
+        String assetFileUrl = ResourceUtils.getFile("classpath:sample.jpeg").getAbsolutePath();
+
+        JsonContentType jsonContentType = new JsonContentType();
+
+        BrobBox brobBox = new BrobBox();
+        brobBox.setFileUrl(assetFileUrl);
+
+        JumbfBoxBuilder builder = new JumbfBoxBuilder(jsonContentType);
+        builder.setLabel("Test label");
+        builder.setJumbfBoxAsRequestable();
+        builder.setJumbfBoxAsCompressed();
+        builder.appendContentBox(brobBox);
 
         JumbfBox givenJumbfBox = builder.getResult();
         JumbfBox parsedJumbfBox = generateJumbfFileAndParseBox(List.of(givenJumbfBox)).get(0);

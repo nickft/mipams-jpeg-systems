@@ -14,11 +14,13 @@ import org.mipams.jumbf.entities.JsonBox;
 import org.mipams.jumbf.entities.JumbfBox;
 import org.mipams.jumbf.entities.JumbfBoxBuilder;
 import org.mipams.jumbf.entities.XmlBox;
+import org.mipams.jumbf.entities.YamlBox;
 import org.mipams.jumbf.services.JpegCodestreamGenerator;
 import org.mipams.jumbf.services.JpegCodestreamParser;
 import org.mipams.jumbf.services.content_types.ContiguousCodestreamContentType;
 import org.mipams.jumbf.services.content_types.JsonContentType;
 import org.mipams.jumbf.services.content_types.XmlContentType;
+import org.mipams.jumbf.services.content_types.YamlContentType;
 import org.mipams.jumbf.util.MipamsException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
@@ -105,6 +107,21 @@ public class JpgCodestreamTests extends AbstractIntegrationTests {
     }
 
     @Test
+    void testYamlContentType() throws MipamsException, FileNotFoundException {
+        List<JumbfBox> jumbfBoxList = List.of(createYamlJumbfFile(0));
+
+        String assetFileUrl = ResourceUtils.getFile("classpath:sample.jpeg").getAbsolutePath();
+
+        String targetUrl = assetFileUrl + "-new";
+
+        jpegCodestreamGenerator.generateJumbfMetadataToFile(jumbfBoxList, assetFileUrl, targetUrl);
+
+        List<JumbfBox> resultList = jpegCodestreamParser.parseMetadataFromFile(targetUrl);
+
+        assertEquals(1, resultList.size());
+    }
+
+    @Test
     void testCorruptedJpegImage() throws MipamsException, FileNotFoundException {
         List<JumbfBox> jumbfBoxList = List.of(createJsonJumbfFile(0));
 
@@ -142,6 +159,21 @@ public class JpgCodestreamTests extends AbstractIntegrationTests {
         JumbfBoxBuilder builder = new JumbfBoxBuilder(xmlContentType);
         builder.setPaddingSize(padding);
         builder.appendContentBox(xmlBox);
+
+        JumbfBox givenJumbfBox = builder.getResult();
+        return givenJumbfBox;
+    }
+
+    private JumbfBox createYamlJumbfFile(int padding) throws MipamsException {
+
+        YamlContentType yamlContentType = new YamlContentType();
+
+        YamlBox yamlBox = new YamlBox();
+        yamlBox.setContent(TEST_CONTENT.getBytes());
+
+        JumbfBoxBuilder builder = new JumbfBoxBuilder(yamlContentType);
+        builder.setPaddingSize(padding);
+        builder.appendContentBox(yamlBox);
 
         JumbfBox givenJumbfBox = builder.getResult();
         return givenJumbfBox;

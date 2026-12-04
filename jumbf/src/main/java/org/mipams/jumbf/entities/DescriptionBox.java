@@ -84,6 +84,11 @@ public class DescriptionBox extends BmffBox {
         setToggle(updatedToggle);
     }
 
+    public void setAsCompressed() {
+        int updatedToggle = CoreUtils.setBitValueAtGivenPosition(getToggle(), 5, 1);
+        setToggle(updatedToggle);
+    }
+
     public boolean isRequestable() {
         return CoreUtils.isBitAtGivenPositionSet(toggle, 0);
     }
@@ -102,6 +107,10 @@ public class DescriptionBox extends BmffBox {
 
     public boolean privateFieldExists() {
         return CoreUtils.isBitAtGivenPositionSet(toggle, 4);
+    }
+
+    public boolean isCompressed() {
+        return CoreUtils.isBitAtGivenPositionSet(toggle, 5);
     }
 
     @Override
@@ -128,6 +137,10 @@ public class DescriptionBox extends BmffBox {
 
         if (getPrivateField() != null) {
             toggle = toggle | 16;
+        }
+
+        if (isCompressed()) {
+            toggle = toggle | 32;
         }
 
         setToggle(toggle);

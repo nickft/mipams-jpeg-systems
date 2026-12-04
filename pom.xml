@@ -13,7 +13,7 @@
 
 	<groupId>org.mipams</groupId>
 	<artifactId>jpeg-systems</artifactId>
-	<version>1.2</version>
+	<version>1.3</version>
 	<packaging>pom</packaging>
 	
 	<name>JPEG Systems Reference Software</name>
